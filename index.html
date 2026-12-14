@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>University Living — Unified AI Lead Intelligence MVP</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">UL · AI MVP</div>
+      <div>
+        <h1>Unified AI Lead Intelligence &amp; WABA Conversion Platform</h1>
+        <p>1-Week Prototype · Synthetic UCL London PG Dataset · Explainable Rules + LLM Extraction</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="pill-status" id="engineModeBadge">● Local Structured Extractor Active</span>
+      <button class="btn btn-sm" id="resetDemoBtn" title="Reset all simulated events and overrides">Reset Demo Data</button>
+    </div>
+  </header>
+
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="queue">1. Priority Queue &amp; 360° Lead View (Demos 1, 2, 4)</button>
+    <button class="nav-tab" data-tab="simulator">2. Live Event Simulator &amp; Re-Scoring (Demo 3)</button>
+    <button class="nav-tab" data-tab="waba">3. Meta WABA Multi-Agent &amp; 24h Window</button>
+    <button class="nav-tab" data-tab="kpis">4. CPTO KPIs, Scoring Model &amp; Privacy</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: PRIORITY QUEUE & 360 VIEW -->
+    <section id="tab-queue" class="tab-panel active">
+      <div class="grid-4" id="topKpiStrip"></div>
+
+      <div class="split-layout">
+        <!-- Left: Lead Priority Queue -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">CRM Priority Queue</div>
+              <div class="card-subtitle">Sorted by AI Intent Score (0–100)</div>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <select id="filterCategory">
+              <option value="ALL">All Intent Categories</option>
+              <option value="High">High Intent (75–100)</option>
+              <option value="Medium">Medium Intent (50–74)</option>
+              <option value="Potential">Potential Intent (25–49)</option>
+              <option value="Low">Low Intent (0–24)</option>
+            </select>
+            <select id="filterLifecycle">
+              <option value="ALL">All Lifecycle Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Already booked">Already booked</option>
+              <option value="Not eligible for available inventory">Not eligible for inventory</option>
+              <option value="Opted out">Opted out</option>
+            </select>
+          </div>
+          <div id="leadList"></div>
+        </div>
+
+        <!-- Right: 360 Student Intelligence View -->
+        <div class="card" id="leadDetailPanel">
+          <p class="card-subtitle">Select a student from the queue to inspect their unified profile.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LIVE EVENT SIMULATOR (DEMO 3) -->
+    <section id="tab-simulator" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Simulate Incoming Student Activity (Demo 3)</div>
+              <div class="card-subtitle">Watch Identity Resolution → AI Extraction → Rules Re-Scoring in real time</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <label for="simStudentSelect">Select Student Profile</label>
+            <select id="simStudentSelect"></select>
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <label for="simChannelSelect">Incoming Event Channel</label>
+            <select id="simChannelSelect">
+              <option value="whatsapp">WhatsApp (Meta WABA)</option>
+              <option value="call">Phone Call Transcript</option>
+              <option value="web">Web / App Clickstream Event</option>
+            </select>
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <label>Quick Test Presets (1-Click)</label>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button class="btn btn-sm preset-btn" data-channel="whatsapp" data-text="Hi! I just paid my UCL tuition deposit today. Looking for a studio under £320/wk near Bloomsbury. How do I pay the booking deposit?">UCL Deposit + Booking Ask (Boosts to High)</button>
+              <button class="btn btn-sm preset-btn" data-channel="call" data-text="Counsellor Call: Student confirmed CAS received from UCL and wants to lock an en-suite before June 30.">CAS Received Call</button>
+              <button class="btn btn-sm preset-btn" data-channel="web" data-text="Viewed 'Chapter Kings Cross' & saved 2 studios to shortlist; clicked Booking Deposit FAQ.">Web Shortlist + Deposit FAQ</button>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <label for="simEventText">Event Payload / Message Text</label>
+            <textarea id="simEventText" rows="4" placeholder="Type a WhatsApp message, call transcript snippet, or web event..."></textarea>
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label for="openAiKeyInput">Optional OpenAI API Key (for live GPT-4o-mini extraction)</label>
+            <input type="password" id="openAiKeyInput" placeholder="Leave blank to use built-in deterministic extractor (works offline)" />
+          </div>
+
+          <button class="btn btn-primary" id="runSimBtn" style="width: 100%;">Ingest Event &amp; Re-Score Student</button>
+        </div>
+
+        <div class="card" id="simResultPanel">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Real-Time Classification Output</div>
+              <div class="card-subtitle">Before vs. After Intent Score &amp; Next Best Action</div>
+            </div>
+          </div>
+          <div class="alert alert-info">
+            Select a student (for example, <strong>STU-1025 Meera Nair</strong> who starts at <strong>Medium</strong>) and click <strong>Ingest Event &amp; Re-Score Student</strong> to demonstrate dynamic classification.
+          </div>
+          <div id="simOutputContent"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: META WABA MULTI-AGENT SIMULATOR -->
+    <section id="tab-waba" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Meta WABA Multi-Agent Inbox &amp; 24-Hour Window</div>
+              <div class="card-subtitle">Demonstrating 24h customer service window, templates, and human handoff</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <label for="wabaStudentSelect">Active Conversation</label>
+            <select id="wabaStudentSelect"></select>
+          </div>
+
+          <div id="wabaWindowBanner" class="alert alert-info"></div>
+          <div id="wabaChatThread" class="wa-box" style="margin-bottom: 12px;"></div>
+
+          <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+            <input type="text" id="wabaReplyInput" placeholder="Type agent reply or send template..." />
+            <button class="btn btn-primary" id="wabaSendBtn">Send</button>
+          </div>
+
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-sm" id="wabaFlowBtn">Send WhatsApp Qualification Flow</button>
+            <button class="btn btn-sm" id="wabaHandoffBtn">Escalate / Human Handoff with Full History</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">WABA Policy &amp; Platform Evaluation Matrix</div>
+              <div class="card-subtitle">Vendor-neutral criteria before production selection</div>
+            </div>
+          </div>
+          <div class="section-box">
+            <div class="section-title">Meta 24-Hour Customer Service Window Rule</div>
+            <p style="font-size: 13px;">
+              When a student clicks a Click-to-WhatsApp ad or website WhatsApp button and <strong>sends a message</strong>, the incoming user message opens or resets the <strong>24-hour customer service window</strong>. Inside this window, free-form service messages and WhatsApp Flows are permitted. Outside the window, approved Message Templates are required, subject to opt-in policies.
+            </p>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Criteria</th>
+                <th>AiSensy</th>
+                <th>DoubleTick</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>WhatsApp automation</td><td>Evaluate</td><td>Evaluate</td></tr>
+              <tr><td>Multi-agent inbox</td><td>Evaluate</td><td>Evaluate</td></tr>
+              <tr><td>Lead assignment</td><td>Evaluate</td><td>Evaluate</td></tr>
+              <tr><td>CRM integration</td><td>Evaluate</td><td>Evaluate</td></tr>
+              <tr><td>Webhooks / API</td><td>Evaluate</td><td>Evaluate</td></tr>
+              <tr><td>Analytics</td><td>Evaluate</td><td>Evaluate</td></tr>
+              <tr><td>Pricing</td><td>Obtain quotation</td><td>Obtain quotation</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CPTO KPIS, SCORING MODEL & PRIVACY -->
+    <section id="tab-kpis" class="tab-panel">
+      <div class="grid-2" style="margin-bottom: 16px;">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Deterministic Scoring Weights (Configurable Hypothesis)</div>
+              <div class="card-subtitle">To be calibrated using historical CRM data &amp; booking outcomes</div>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Signal</th><th>Max Weight</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Explicit booking intent</td><td><strong>35</strong></td></tr>
+              <tr><td>University offer / academic readiness</td><td><strong>25</strong></td></tr>
+              <tr><td>Recent property engagement</td><td><strong>20</strong></td></tr>
+              <tr><td>Budget and move-in clarity</td><td><strong>10</strong></td></tr>
+              <tr><td>Repeated buying-related engagement</td><td><strong>10</strong></td></tr>
+              <tr><td><strong>Total</strong></td><td><strong>100</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">AI-Quality &amp; Conversion KPIs</div>
+              <div class="card-subtitle">Measuring both business impact and model reliability</div>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>KPI</th><th>Purpose / Live MVP Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>High-intent precision</strong></td><td>Are High leads genuinely ready to book? (Evaluated via counsellor feedback)</td></tr>
+              <tr><td><strong>False-negative rate</strong></td><td>Are ready-to-book students being missed?</td></tr>
+              <tr><td><strong>AI override rate</strong></td><td><span id="kpiOverrideDetail">0% (0 overrides logged in session)</span></td></tr>
+              <tr><td><strong>Score update latency</strong></td><td>&lt; 250ms (local rules) / ~1.5s (LLM extraction)</td></tr>
+              <tr><td><strong>Conversion by intent tier</strong></td><td>Validates whether High tier correlates with actual bookings</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Privacy &amp; Data Security Posture</div>
+            <div class="card-subtitle">MVP vs. Production Requirements</div>
+          </div>
+        </div>
+        <div class="alert alert-warn" style="margin-bottom: 0;">
+          <strong>Synthetic Data Notice:</strong> This MVP uses 100% synthetic student data. Production deployment will require explicit student consent, role-based access controls (RBAC), encrypted storage, defined data retention policies, and compliance with applicable privacy and WhatsApp messaging regulations.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
